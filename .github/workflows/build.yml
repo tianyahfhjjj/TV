@@ -33,11 +33,12 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Build mobile debug APK
-        run: ./gradlew :app:assembleMobileDebug --stacktrace
+        run: chmod +x gradlew && ./gradlew :app:assembleMobileDebug --stacktrace
 
       - name: Collect arm64 APK
         run: |
           mkdir -p dist
+          find app/build/outputs/apk -name '*.apk' -print
           find app/build/outputs/apk -name '*arm64-v8a*.apk' -exec cp {} dist/caihong-yingshi-1.0.0-arm64-v8a.apk \;
           ls -la dist
           cd dist && sha256sum caihong-yingshi-1.0.0-arm64-v8a.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
