@@ -37,6 +37,7 @@ import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.adapter.CategoryPagerAdapter;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
+import com.fongmi.android.tv.ui.dialog.ConfigDialog;
 import com.fongmi.android.tv.ui.dialog.FilterDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.LinkDialog;
@@ -45,6 +46,8 @@ import com.fongmi.android.tv.ui.dialog.SiteDialog;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -60,6 +63,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     private SiteViewModel mViewModel;
     private TypeAdapter mAdapter;
     private Result mResult;
+    private boolean importGuideShown;
 
     public static VodFragment newInstance() {
         return new VodFragment();
@@ -138,6 +142,19 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         setCategories(result);
         hideProgress();
         showContent();
+        showImportGuideIfNeeded();
+    }
+
+    private void showImportGuideIfNeeded() {
+        if (importGuideShown || !isAdded()) return;
+        if (!TextUtils.isEmpty(VodConfig.getUrl()) && mAdapter.getItemCount() > 0) return;
+        importGuideShown = true;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("欢迎使用彩虹影视")
+                .setMessage("还没有片源，导入接口配置后就能看电影、电视剧、综艺和动漫。\n\n点「导入接口」粘贴配置地址，或到「设置 → 点播」里管理多个接口（多仓）随时切换。")
+                .setPositiveButton("导入接口", (dialog, which) -> ConfigDialog.create().vod().show(this))
+                .setNegativeButton("稍后再说", null)
+                .show();
     }
 
     private void setFabVisible(int position) {
